@@ -24,13 +24,15 @@ export default function ProviderAuthPage() {
 
     const { data } = await supabase
       .from('profiles')
-      .select('role, onboarding_completed')
+      .select('role, onboarding_completed, full_name, phone_number, languages')
       .eq('id', user.id)
       .single()
 
-    if (data?.role === 'service_provider' && data?.onboarding_completed) {
+    // If already a service provider with completed profile, go to dashboard
+    if (data?.role === 'service_provider' && data?.onboarding_completed && data?.full_name && data?.phone_number && data?.languages?.length > 0) {
       router.push('/provider/dashboard')
-    } else if (data?.role === 'service_provider' && !data?.onboarding_completed) {
+    } else {
+      // Otherwise, go to onboarding (this includes new users and incomplete profiles)
       router.push('/provider/onboarding')
     }
   }
