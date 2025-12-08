@@ -63,8 +63,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
-    router.push('/');
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) {
+        // AuthSessionMissingError means user is already signed out, which is fine
+        if (error.message !== 'Auth session missing!') {
+          console.error('Sign out error:', error);
+        }
+      }
+      setUser(null);
+      router.push('/');
+    } catch (error: any) {
+      // Ignore session missing errors, just ensure local state is cleared
+      if (error?.message !== 'Auth session missing!') {
+        console.error('Sign out exception:', error);
+      }
+      setUser(null);
+      router.push('/');
+    }
   };
 
   return (
