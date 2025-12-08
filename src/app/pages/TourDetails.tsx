@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { MapPin, Star, Clock, Users, Check, Calendar, ChevronDown, Minus, Plus, ArrowLeft, Image as ImageIcon, X, Heart, Share2 } from 'lucide-react';
+import { MapPin, Star, Clock, Users, Check, Calendar, ChevronDown, Minus, Plus, ArrowLeft, Image as ImageIcon, X, Heart, Share2, Phone, Languages, User } from 'lucide-react';
 import Header from '@/components/Header';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -203,6 +203,7 @@ const TourDetails: React.FC<TourDetailsProps> = ({ tourId, onBack }) => {
   const [bookingId, setBookingId] = useState('');
   const [isBooking, setIsBooking] = useState(false);
   const [showBookingOptions, setShowBookingOptions] = useState(false);
+  const [providerProfile, setProviderProfile] = useState<any>(null);
 
   useEffect(() => {
     fetchService();
@@ -223,6 +224,26 @@ const TourDetails: React.FC<TourDetailsProps> = ({ tourId, onBack }) => {
         console.log('Fetched service data:', data);
         console.log('Service images:', data?.images);
         setService(data);
+        
+        // Fetch provider profile information
+        if (data?.provider_id) {
+          console.log('Fetching profile for provider_id:', data.provider_id);
+          const { data: profileData, error: profileError } = await supabase
+            .from('profiles')
+            .select('id, full_name, profile_picture, phone_number, languages')
+            .eq('id', data.provider_id)
+            .single();
+          
+          console.log('Provider profile data:', profileData);
+          console.log('Provider profile error:', profileError);
+          
+          if (profileData) {
+            setProviderProfile(profileData);
+            console.log('Provider profile set successfully');
+          } else {
+            console.log('No provider profile found');
+          }
+        }
       }
     } catch (error) {
       console.error('Error:', error);
@@ -399,7 +420,27 @@ const TourDetails: React.FC<TourDetailsProps> = ({ tourId, onBack }) => {
 
           <div className="flex items-center gap-2 text-gray-700">
             <span>•</span>
-            <span>Activity provider: {service.provider_id || 'Local Guide'}</span>
+            <span>Activity provider:</span>
+            {providerProfile ? (
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full overflow-hidden bg-gray-200">
+                  {providerProfile.profile_picture ? (
+                    <img 
+                      src={providerProfile.profile_picture} 
+                      alt={providerProfile.full_name || 'Provider'} 
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-400 to-orange-600">
+                      <User className="w-3 h-3 text-white" />
+                    </div>
+                  )}
+                </div>
+                <span className="font-medium">{providerProfile.full_name || 'Local Guide'}</span>
+              </div>
+            ) : (
+              <span>Local Guide</span>
+            )}
           </div>
         </div>
 
@@ -606,6 +647,57 @@ const TourDetails: React.FC<TourDetailsProps> = ({ tourId, onBack }) => {
               <h2 className="text-2xl font-bold text-gray-900 mb-4">About this experience</h2>
               <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{service.description}</p>
             </div>
+
+            {/* Your Guide/Provider */}
+            {providerProfile && (
+              <div className="mb-8 bg-gradient-to-br from-orange-50 to-orange-100/30 rounded-xl p-6 border border-orange-200">
+                <h2 className="text-2xl font-bold text-gray-900 mb-4">Your Guide</h2>
+                <div className="flex items-start gap-4">
+                  <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 border-4 border-white shadow-lg">
+                    {providerProfile.profile_picture ? (
+                      <img 
+                        src={providerProfile.profile_picture} 
+                        alt={providerProfile.full_name || 'Guide'} 
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-orange-400 to-orange-600">
+                        <User className="w-10 h-10 text-white" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">
+                      {providerProfile.full_name || 'Local Guide'}
+                    </h3>
+                    {providerProfile.phone_number && (
+                      <div className="flex items-center gap-2 text-gray-700 mb-2">
+                        <Phone className="w-4 h-4 text-orange-600" />
+                        <a href={`tel:${providerProfile.phone_number}`} className="hover:text-orange-600">
+                          {providerProfile.phone_number}
+                        </a>
+                      </div>
+                    )}
+                    {providerProfile.languages && providerProfile.languages.length > 0 && (
+                      <div className="flex items-start gap-2 text-gray-700">
+                        <Languages className="w-4 h-4 text-orange-600 mt-0.5" />
+                        <div className="flex flex-wrap gap-2">
+                          <span className="text-sm">Speaks:</span>
+                          {providerProfile.languages.map((lang: string, index: number) => (
+                            <span 
+                              key={index}
+                              className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white text-orange-700 border border-orange-200"
+                            >
+                              {lang}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* About this activity */}
             <div className="mb-8">

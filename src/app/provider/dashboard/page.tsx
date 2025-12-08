@@ -53,19 +53,39 @@ export default function ProviderDashboardPage() {
   const [loadingServices, setLoadingServices] = useState(true)
   const [loadingBookings, setLoadingBookings] = useState(true)
   const [activeTab, setActiveTab] = useState<'services' | 'bookings'>('services')
+  const [checkingProfile, setCheckingProfile] = useState(true)
 
   useEffect(() => {
     if (!loading && !user) {
       router.push('/provider/auth')
+    } else if (user) {
+      checkProfile()
     }
   }, [user, loading, router])
 
+  const checkProfile = async () => {
+    if (!user) return
+
+    const { data } = await supabase
+      .from('profiles')
+      .select('onboarding_completed, full_name, phone_number, languages')
+      .eq('id', user.id)
+      .single()
+
+    // If profile not complete, redirect to onboarding
+    if (!data?.onboarding_completed || !data?.full_name || !data?.phone_number || !data?.languages || data.languages.length === 0) {
+      router.push('/provider/onboarding')
+    } else {
+      setCheckingProfile(false)
+    }
+  }
+
   useEffect(() => {
-    if (user) {
+    if (user && !checkingProfile) {
       fetchServices()
       fetchBookings()
     }
-  }, [user])
+  }, [user, checkingProfile])
 
   const fetchServices = async () => {
     if (!user) return
@@ -164,7 +184,7 @@ export default function ProviderDashboardPage() {
     }
   }
 
-  if (loading) {
+  if (loading || checkingProfile) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500"></div>
@@ -184,7 +204,7 @@ export default function ProviderDashboardPage() {
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Provider Dashboard</h1>
           <button
-            onClick={() => router.push('/provider/onboarding')}
+            onClick={() => router.push('/provider/create-service')}
             className="bg-orange-600 text-white py-2 px-6 rounded-lg font-semibold hover:bg-orange-700 transition-colors"
           >
             Add New Service

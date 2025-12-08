@@ -26,7 +26,10 @@ export default function RoleSelectionModal({ isOpen, onClose }: RoleSelectionMod
     <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
         <div className="p-6 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white rounded-t-2xl">
-          <h2 className="text-2xl font-bold text-gray-900">Choose Your Role</h2>
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">Choose Your Role</h2>
+            <p className="text-sm text-gray-600 mt-1">Select how you'd like to use ShareTraveller</p>
+          </div>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition"
@@ -36,10 +39,6 @@ export default function RoleSelectionModal({ isOpen, onClose }: RoleSelectionMod
         </div>
 
         <div className="p-8">
-          <p className="text-center text-gray-600 mb-8">
-            Select how you'd like to use ShareTraveller
-          </p>
-
           <div className="grid md:grid-cols-2 gap-6">
             {/* User Card */}
             <button

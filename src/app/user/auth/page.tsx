@@ -24,16 +24,15 @@ export default function UserAuthPage() {
 
     const { data } = await supabase
       .from('profiles')
-      .select('role, onboarding_completed, interests')
+      .select('role, onboarding_completed, interests, full_name')
       .eq('id', user.id)
       .single()
 
-    if (data?.role === 'regular_user' && data?.onboarding_completed && data?.interests && data.interests.length > 0) {
-      router.push('/user/home')
-    } else if (data?.role === 'regular_user') {
-      router.push('/user/onboarding')
+    // If profile is complete (has name and completed onboarding), go to dashboard
+    if (data?.onboarding_completed && data?.full_name) {
+      router.push('/user/dashboard')
     } else {
-      // No role set yet, will be set on onboarding page
+      // First time login - go to onboarding
       router.push('/user/onboarding')
     }
   }
@@ -42,7 +41,7 @@ export default function UserAuthPage() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/user/onboarding`,
+        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/user/auth`,
         queryParams: {
           access_type: 'offline',
           prompt: 'consent',

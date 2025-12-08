@@ -5,18 +5,24 @@ import { useAuth } from '@/contexts/AuthContext';
 import { createClient } from '@/lib/supabase/client';
 import Header from './Header';
 import WelcomeScreen from './ServiceProviderOnboarding/WelcomeScreen';
+import ProfileSetupStep from './ServiceProviderOnboarding/ProfileSetupStep';
 import BasicDetailsStep from './ServiceProviderOnboarding/BasicDetailsStep';
 import PricingStep from './ServiceProviderOnboarding/PricingStep';
 import AvailabilityStep from './ServiceProviderOnboarding/AvailabilityStep';
 import MediaUploadStep from './ServiceProviderOnboarding/MediaUploadStep';
 import ReviewStep from './ServiceProviderOnboarding/ReviewStep';
-import { ChevronLeft, ChevronRight, Check, FileText, DollarSign, Calendar, Image, ClipboardCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, User, FileText, DollarSign, Calendar, Image, ClipboardCheck } from 'lucide-react';
 
 interface ServiceProviderOnboardingProps {
   onComplete: () => void;
 }
 
 interface ServiceData {
+  fullName: string;
+  profilePicture: string;
+  profilePictureFile?: File;
+  phoneNumber: string;
+  languages: string[];
   serviceName: string;
   description: string;
   category: string;
@@ -43,6 +49,10 @@ export default function ServiceProviderOnboarding({ onComplete }: ServiceProvide
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState<ServiceData>({
+    fullName: user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || '',
+    profilePicture: '',
+    phoneNumber: '',
+    languages: [],
     serviceName: '',
     description: '',
     category: '',
@@ -92,19 +102,7 @@ export default function ServiceProviderOnboarding({ onComplete }: ServiceProvide
 
     setIsSubmitting(true);
     try {
-      // First, ensure user has service_provider role
-      const { error: roleError } = await supabase
-        .from('profiles')
-        .update({ role: 'service_provider' })
-        .eq('id', user.id);
-
-      if (roleError) {
-        console.error('Error setting role:', roleError);
-        alert('Failed to update user role. Please try again.');
-        return;
-      }
-
-      // Upload images to Supabase Storage
+      // Upload service images to Supabase Storage
       const imageUrls: string[] = [];
       
       for (const img of formData.images) {

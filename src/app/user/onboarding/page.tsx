@@ -61,12 +61,16 @@ export default function UserOnboardingPage() {
 
     setLoading(true)
 
+    // Get the full name from user metadata
+    const fullName = user.user_metadata?.full_name || user.user_metadata?.name || ''
+
     const { error } = await supabase
       .from('profiles')
       .update({
         role: 'regular_user',
         interests: selectedInterests,
         onboarding_completed: true,
+        full_name: fullName, // Save name on first onboarding
       })
       .eq('id', user.id)
 
@@ -79,7 +83,7 @@ export default function UserOnboardingPage() {
     // Verify the update was successful
     const { data } = await supabase
       .from('profiles')
-      .select('onboarding_completed, interests')
+      .select('onboarding_completed, interests, full_name')
       .eq('id', user.id)
       .single()
 

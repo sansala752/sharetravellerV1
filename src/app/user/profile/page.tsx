@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { createClient } from '@/lib/supabase/client';
 import Header from '@/components/Header';
-import { User, Mail, Phone, MapPin, Calendar, Edit, Save, X } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Calendar, Edit, Save, X, Camera } from 'lucide-react';
 
 export default function UserProfilePage() {
   const { user, loading } = useAuth();
@@ -16,10 +16,12 @@ export default function UserProfilePage() {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [profilePictureFile, setProfilePictureFile] = useState<File | null>(null);
+  const [previewImage, setPreviewImage] = useState<string>('');
   
   const [formData, setFormData] = useState({
     full_name: '',
-    phone: '',
+    phone_number: '',
     address: '',
     city: '',
     province: ''
@@ -51,10 +53,13 @@ export default function UserProfilePage() {
       if (error) {
         console.error('Error fetching profile:', error);
       } else {
+        console.log('Profile data:', data); // Debug log
+        console.log('Profile picture URL:', data?.profile_picture); // Debug log
         setProfile(data);
+        setPreviewImage(data?.profile_picture || '');
         setFormData({
           full_name: data.full_name || '',
-          phone: data.phone || '',
+          phone_number: data.phone_number || '',
           address: data.address || '',
           city: data.city || '',
           province: data.province || ''
@@ -72,17 +77,45 @@ export default function UserProfilePage() {
 
     setSaving(true);
     try {
+      let profilePictureUrl = profile?.profile_picture || '';
+      
+      // Upload profile picture if changed
+      if (profilePictureFile) {
+        const fileExt = profilePictureFile.name.split('.').pop();
+        const fileName = `profiles/${user.id}/profile.${fileExt}`;
+        
+        const { error: uploadError } = await supabase.storage
+          .from('service-images')
+          .upload(fileName, profilePictureFile, {
+            cacheControl: '3600',
+            upsert: true
+          });
+
+        if (!uploadError) {
+          const { data: { publicUrl } } = supabase.storage
+            .from('service-images')
+            .getPublicUrl(fileName);
+          profilePictureUrl = publicUrl;
+          console.log('Uploaded profile picture URL:', publicUrl); // Debug log
+        } else {
+          console.error('Upload error:', uploadError); // Debug log
+        }
+      }
+
       const { error } = await supabase
         .from('profiles')
         .update({
           full_name: formData.full_name,
-          phone: formData.phone,
+          phone_number: formData.phone_number,
+          profile_picture: profilePictureUrl,
           address: formData.address,
           city: formData.city,
           province: formData.province,
           updated_at: new Date().toISOString()
         })
         .eq('id', user.id);
+
+      console.log('Saving profile with picture URL:', profilePictureUrl); // Debug log
 
       if (error) {
         console.error('Error updating profile:', error);
@@ -125,8 +158,45 @@ export default function UserProfilePage() {
           <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-8 text-white">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center">
-                  <User className="w-10 h-10" />
+                <div className="relative">
+                  <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center overflow-hidden border-4 border-white/50">
+                    {previewImage || profile?.profile_picture ? (
+                      <img 
+                        src={previewImage || profile?.profile_picture} 
+                        alt="Profile" 
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <User className="w-10 h-10" />
+                    )}
+                  </div>
+                  {isEditing && (
+                    <>
+                      <button
+                        onClick={() => document.getElementById('profile-picture-input')?.click()}
+                        className="absolute bottom-0 right-0 bg-white text-orange-600 rounded-full p-2 shadow-lg hover:bg-orange-50 transition"
+                      >
+                        <Camera className="w-4 h-4" />
+                      </button>
+                      <input
+                        id="profile-picture-input"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            setProfilePictureFile(file);
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                              setPreviewImage(reader.result as string);
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                        className="hidden"
+                      />
+                    </>
+                  )}
                 </div>
                 <div>
                   <h1 className="text-3xl font-bold">{profile?.full_name || 'User'}</h1>
@@ -154,9 +224,11 @@ export default function UserProfilePage() {
                   <button
                     onClick={() => {
                       setIsEditing(false);
+                      setProfilePictureFile(null);
+                      setPreviewImage(profile?.profile_picture || '');
                       setFormData({
                         full_name: profile?.full_name || '',
-                        phone: profile?.phone || '',
+                        phone_number: profile?.phone_number || '',
                         address: profile?.address || '',
                         city: profile?.city || '',
                         province: profile?.province || ''
@@ -219,14 +291,14 @@ export default function UserProfilePage() {
                 {isEditing ? (
                   <input
                     type="tel"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    value={formData.phone_number}
+                    onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-black"
                     placeholder="Enter your phone number"
                   />
                 ) : (
                   <p className="text-gray-900 bg-gray-50 px-4 py-2 rounded-lg">
-                    {profile?.phone || 'Not provided'}
+                    {profile?.phone_number || 'Not provided'}
                   </p>
                 )}
               </div>
