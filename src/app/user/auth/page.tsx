@@ -38,10 +38,15 @@ export default function UserAuthPage() {
   }
 
   const handleGoogleSignIn = async () => {
+    // Use NEXT_PUBLIC_SITE_URL for explicit override, VERCEL_URL for automatic Vercel deployment, or window.location.origin as fallback
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 
+                    (process.env.NEXT_PUBLIC_VERCEL_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` : '') ||
+                    window.location.origin;
+    
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/user/auth`,
+        redirectTo: `${baseUrl}/user/auth`,
         queryParams: {
           access_type: 'offline',
           prompt: 'consent',
