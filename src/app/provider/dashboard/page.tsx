@@ -293,7 +293,7 @@ export default function ProviderDashboardPage() {
                   Get started by creating your first service listing
                 </p>
                 <button
-                  onClick={() => router.push('/provider/onboarding')}
+                    onClick={() => router.push('/provider/create-service')}
                   className="bg-orange-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-orange-700 transition-colors"
                 >
                   Create Your First Service

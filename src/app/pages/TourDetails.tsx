@@ -760,33 +760,172 @@ const TourDetails: React.FC<TourDetailsProps> = ({ tourId, onBack }) => {
               </div>
             </div>
 
-            {/* Highlighted Reviews */}
-            <div className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Highlighted reviews from other travelers</h2>
-              <div className="space-y-4">
-                <div className="border border-gray-200 rounded-lg p-4">
-                  <div className="flex items-center gap-1 mb-2">
+            {/* Reviews Section */}
+            <div id="reviews" className="mb-8 scroll-mt-24">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">Reviews from travelers</h2>
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      <Star key={i} className="w-5 h-5 fill-gray-900 text-gray-900" />
                     ))}
-                    <span className="ml-2 font-semibold">5</span>
                   </div>
-                  <p className="text-gray-700 mb-2">
+                  <span className="text-lg font-semibold text-gray-900">4.9</span>
+                  <span className="text-gray-600">(125 reviews)</span>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {/* Review 1 */}
+                <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-1">Emily Chen</h3>
+                      <p className="text-sm text-gray-500">November 2024</p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      ))}
+                      <span className="ml-2 font-semibold text-gray-900">5</span>
+                    </div>
+                  </div>
+                  <p className="text-gray-700">
                     "Absolutely incredible experience! Our guide was knowledgeable and the views from the top were breathtaking. Highly recommend!"
                   </p>
-                  <p className="text-sm text-gray-500">Emily Chen • November 2024</p>
                 </div>
-                <div className="border border-gray-200 rounded-lg p-4">
-                  <div className="flex items-center gap-1 mb-2">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                    ))}
-                    <span className="ml-2 font-semibold">5</span>
+
+                {/* Review 2 */}
+                <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-1">Sophie Anderson</h3>
+                      <p className="text-sm text-gray-500">October 2024</p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      ))}
+                      <span className="ml-2 font-semibold text-gray-900">5</span>
+                    </div>
                   </div>
-                  <p className="text-gray-700 mb-2">
+                  <p className="text-gray-700">
                     "Perfect day trip! Well organized and our guide made the history come alive. A must-do in Sri Lanka!"
                   </p>
-                  <p className="text-sm text-gray-500">Sophie Anderson • October 2024</p>
+                </div>
+
+                {/* Review 3 */}
+                <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-1">Michael Roberts</h3>
+                      <p className="text-sm text-gray-500">October 2024</p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      ))}
+                      <span className="ml-2 font-semibold text-gray-900">5</span>
+                    </div>
+                  </div>
+                  <p className="text-gray-700">
+                    "Amazing tour! The scenery was stunning and our guide was very professional. Would definitely book again."
+                  </p>
+                </div>
+
+                {/* Review 4 */}
+                <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-1">Jessica Williams</h3>
+                      <p className="text-sm text-gray-500">September 2024</p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      ))}
+                      <span className="ml-2 font-semibold text-gray-900">5</span>
+                    </div>
+                  </div>
+                  <p className="text-gray-700">
+                    "The best experience of our Sri Lanka trip! Everything was perfectly organized from start to finish. Our guide went above and beyond to make sure we had a great time."
+                  </p>
+                </div>
+
+                {/* Review 5 */}
+                <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-1">David Kumar</h3>
+                      <p className="text-sm text-gray-500">September 2024</p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className={`w-4 h-4 ${i < 4 ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
+                      ))}
+                      <span className="ml-2 font-semibold text-gray-900">4</span>
+                    </div>
+                  </div>
+                  <p className="text-gray-700">
+                    "Great tour overall. The locations were beautiful and well worth visiting. Only minor issue was the pickup was 15 minutes late, but everything else was perfect."
+                  </p>
+                </div>
+
+                {/* Review 6 */}
+                <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-1">Maria Garcia</h3>
+                      <p className="text-sm text-gray-500">August 2024</p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      ))}
+                      <span className="ml-2 font-semibold text-gray-900">5</span>
+                    </div>
+                  </div>
+                  <p className="text-gray-700">
+                    "Fantastic experience! The guide was incredibly knowledgeable about the local history and culture. Took amazing photos and learned so much. Highly recommended!"
+                  </p>
+                </div>
+
+                {/* Review 7 */}
+                <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-1">James Thompson</h3>
+                      <p className="text-sm text-gray-500">August 2024</p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      ))}
+                      <span className="ml-2 font-semibold text-gray-900">5</span>
+                    </div>
+                  </div>
+                  <p className="text-gray-700">
+                    "Absolutely worth every penny! The sights were breathtaking and our guide made the whole experience unforgettable. Best decision of our vacation!"
+                  </p>
+                </div>
+
+                {/* Review 8 */}
+                <div className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition">
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <h3 className="font-semibold text-gray-900 mb-1">Sarah Johnson</h3>
+                      <p className="text-sm text-gray-500">July 2024</p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className={`w-4 h-4 ${i < 4 ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
+                      ))}
+                      <span className="ml-2 font-semibold text-gray-900">4</span>
+                    </div>
+                  </div>
+                  <p className="text-gray-700">
+                    "Very good tour with beautiful scenery. Guide was friendly and helpful. Would have been 5 stars if there was a bit more time at each location."
+                  </p>
                 </div>
               </div>
             </div>
